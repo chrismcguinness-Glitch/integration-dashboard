@@ -1,8 +1,8 @@
-/* Foodhub KPI dashboard service worker v5.3
+/* Foodhub KPI dashboard service worker v5.4
    - index.html: network first (always the latest version online), cached copy offline
    - icons, manifest and the Supabase library: served from cache, refreshed in the background
    - Supabase data, sign-in and email calls are never cached */
-const CACHE = "foodhub-kpi-v5.3";
+const CACHE = "foodhub-kpi-v5.4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png"];
 const CDN = ["cdn.jsdelivr.net"];
 
@@ -18,6 +18,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   if (!same && !CDN.includes(url.hostname)) return; // Supabase and everything else: straight to the network
+  if (same && /\/zoho\.html$/.test(url.pathname)) return; // Zoho sign-in return page: always from the network, never cached
   const isPage = req.mode === "navigate" || (same && /\/(index\.html)?$/.test(url.pathname));
   if (isPage) {
     e.respondWith(fetch(req).then(r => {
