@@ -552,6 +552,8 @@ html{background:linear-gradient(#d61f1d 0 50%,#eef1f5 50% 100%)}
 .eoderr{border-left:4px solid #b42318;color:#7a271a}.eodwarn{background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:8px}
 .eodmd h4{margin:14px 0 6px;font-size:13.5px}.eodach{white-space:pre-wrap;margin-top:0}.eodraw{margin-top:12px}.eodraw pre{white-space:pre-wrap;font-size:12px;background:#f9fafb;border:1px solid #eaecf0;border-radius:8px;padding:10px;max-height:300px;overflow:auto}
 .eodfix{align-items:flex-end;background:#f9fafb;border:1px solid #eaecf0;border-radius:10px;padding:8px 10px}.eoddel{color:#b42318}.eodset{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.eodset label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.eodset label.ck{flex-direction:row;font-weight:400}.eodset fieldset{grid-column:1/-1;border:1px solid #eaecf0;border-radius:10px}.eodcks{display:flex;flex-wrap:wrap;gap:6px 16px}.eodset>label:first-child{grid-column:1/-1}
+.eodtb td:first-child,.eodtb th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:130px}.eodtb th:first-child{background:#f9fafb}.eodtb td:nth-child(2){white-space:nowrap}
+@media(max-width:760px){.eodtb th,.eodtb td{padding:6px 7px}.eodtb td:first-child,.eodtb th:first-child{min-width:104px;max-width:120px;box-shadow:1px 0 0 #eaecf0}.eodtb th{white-space:normal;min-width:84px}.eodw h2+.sub{font-size:13px}.eodtool label{flex:1 1 140px}}
 #eodtip{position:fixed;z-index:9999;background:#101828;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;pointer-events:none;display:none;max-width:280px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4)}
 @media(max-width:900px){.eodgr2,.eodgr3{grid-template-columns:1fr}.eodr{grid-template-columns:1fr auto}.eodrm{grid-column:1/-1;white-space:normal}.eodset{grid-template-columns:1fr}.eodnav b{min-width:0}}
 
@@ -728,7 +730,7 @@ function load(){try{const raw=localStorage.getItem(KEY),s=JSON.parse(raw);if(!s|
 function norm(d){const rid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!Array.isArray(d.partners))d.partners=[];d.partners=d.partners.filter(x=>x&&String(x.name||"").trim()).map(x=>({id:x.id||rid(),name:String(x.name).trim(),off:!!x.off}));(d.agents||[]).forEach(a=>{if(a.dept==null)a.dept="";if(a.team==null)a.team=""});["mails","losses"].forEach(k=>(Array.isArray(d[k])?d[k]:[]).forEach(x=>{if(x.partner==null)x.partner="";if(x.dept==null)x.dept=""}));(Array.isArray(d.log)?d.log:[]).forEach(x=>{if(x.dept==null)x.dept=""});if(!d.sc||typeof d.sc!="object"){d.sc=JSON.parse(JSON.stringify(SC0));if((d.agents||[]).length)d.scUpg=true}d.sc=Object.assign(JSON.parse(JSON.stringify(SC0)),d.sc);d.sc.gw=Object.assign({},SC0.gw,d.sc.gw);if(!d.fx||typeof d.fx!="object")d.fx=Object.assign({},FX0);Object.keys(FX0).forEach(c=>{if(!(+d.fx[c]>0))d.fx[c]=FX0[c]});d.fx.INR=1;if(!Array.isArray(d.roles))d.roles=[];d.rem=Object.assign({},REM0,d.rem||{});if(!Array.isArray(d.ops))d.ops=[];d.opsT=Object.assign({},OPT0,d.opsT||{});if(!d.att||typeof d.att!="object"||Array.isArray(d.att))d.att={};if(!Array.isArray(d.sales))d.sales=[];if(!d.snz||typeof d.snz!="object")d.snz={};if(!Array.isArray(d.users))d.users=[];if(!d.tlRem||typeof d.tlRem!="object")d.tlRem={};seedDes(d);d.v=3;return d}
 function save(){DIRTY=true;undoCheck();syncSt();return true}
 /* ---------- Cloud storage (Supabase). Changes are saved automatically every 5 seconds; only what changed is sent. ---------- */
-const APPV="6.0";
+const APPV="6.0b";
 const DEVID=(()=>{try{let d=localStorage.getItem("fhDevice");if(!d){d="d"+Math.random().toString(36).slice(2,10);localStorage.setItem("fhDevice",d)}return d}catch(e){return "d"+Math.random().toString(36).slice(2,10)}})();
 const sb=(window.supabase&&/^https?:\/\//.test(SB_URL))?window.supabase.createClient(SB_URL,SB_KEY):null;
 const SITE0="https://chrismcguinness-glitch.github.io/integration-dashboard/",SITE=()=>location.protocol=="https:"&&!/localhost|127\.0\.0\.1/.test(location.host)?location.origin+location.pathname:SITE0;
@@ -2996,9 +2998,11 @@ try{Object.assign(ACTN,{ibxTab:"Switched Inbox tab",triFb:"Taught the mail sorte
 /* ===== v6.0 EOD reports: daily EOD emails read from your own Zoho Mail (no AI), split into sections, charts ===== */
 const EODM=[["fdp","FDP conversions"],["hyb","Hybrid conversions"],["tpi","TPI tasks handled"],["tpd","TPD tasks handled"],["rfq","Refund requests handled"],["rfc","Refunds closed"],["pnd","Pending tasks"],["clq","Cliq / WhatsApp"]];
 const EODML=Object.fromEntries(EODM);
-const EODSET0={word:"EOD",days:45,grace:2,cut:"10:00",depts:[],teams:[]};
+const EODSET0={word:"EOD",days:45,grace:2,cut:"10:00",depts:[],teams:[],from:"2026-12-08"};
 let EOD={tab:"dash",per:"week",d:"",team:"",who:"",met:"tpd",rows:null,pend:[],first:null,busy:0,err:"",rk:"",q:"",old:false,
- scan:{at:0,busy:0,err:"",need:0,msg:"",auto:0},known:null};
+ scan:{at:0,busy:0,err:"",need:0,msg:"",auto:0},known:null,mbox:""};
+const eodFrom=()=>eodSet().from||"";
+const eodMine=r=>{const m=String(EOD.mbox||(me()||{}).email||"").toLowerCase();return !!m&&String(r.sender_email||"").toLowerCase()==m};
 const eodSet=()=>Object.assign({},EODSET0,(window._S0||S).eodSet||{});
 function eodMetKey(s){s=String(s||"").toLowerCase();if(/fdp/.test(s))return "fdp";if(/hybrid/.test(s))return "hyb";if(/refund/.test(s)&&/clos/.test(s))return "rfc";if(/refund/.test(s))return "rfq";if(/cliq|what\W?s\s*app/.test(s))return "clq";if(/pending/.test(s))return "pnd";if(/\btpi\b/.test(s))return "tpi";if(/\btpd\b/.test(s)&&/task/.test(s))return "tpd";return ""}
 
@@ -3022,13 +3026,14 @@ function eodLines(html){
 const EODH=[null,/daily\s*performance|performance\s*summary/i,/conversions?\s*(and|&)\s*activations?/i,/refunds?\s*(and|&)\s*incident|incident\s*investigations?/i,/pending\s*tasks?\s*(and|&)\s*follow/i,/eod\s*summary/i];
 function eodClean(c){c=String(c||"").replace(/\s+/g," ").trim();return /^\[.*\]$/.test(c)||/^(dd\/mm\/yyyy|n\/?a|nil|none|na|-+|–|—|\.+)$/i.test(c)||/^(fdp\s*\/\s*hybrid|activated\s*\/\s*pending\s*\/\s*declined|completed\s*\/\s*partially\s*completed)$/i.test(c)?"":c}
 const eodNum=s=>{const m=String(s||"").replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?+m[0]:null};
+const EODMAXN=5000,EODMAXT=1440;
 function eodMins(s){s=String(s||"").toLowerCase().trim();if(!s)return null;let m=s.match(/^(\d{1,3}):(\d{2})(?::(\d{2}))?$/);if(m)return +m[1]*60+ +m[2];const h=s.match(/(\d+(?:\.\d+)?)\s*h/),mi=s.match(/(\d+(?:\.\d+)?)\s*m(?!s)/);if(h||mi)return Math.round(((h?+h[1]*60:0)+(mi?+mi[1]:0))*10)/10;const sec=s.match(/(\d+(?:\.\d+)?)\s*s/);if(sec&&!/\d\s*m/.test(s))return Math.round(+sec[1]/6)/10;return eodNum(s)}
 function eodDate(s,fb){s=String(s||"");let m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/),d=null;
  if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1]);if(d.getMonth()!=+m[2]-1)d=null}
  if(!d){m=s.match(/(\d{1,2})(?:st|nd|rd|th)?[\s\-,]+([A-Za-z]{3,})[\s\-,]+(\d{4})/)||s.match(/([A-Za-z]{3,})\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);if(m){const mo=/^\d/.test(m[1])?m[2]:m[1],dd=/^\d/.test(m[1])?m[1]:m[2],i="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(mo.slice(0,3).toLowerCase());if(i>=0&&i%3==0)d=new Date(+m[3],i/3,+dd)}}
  if(!d||isNaN(d))return null;const k=ymd(d);if(fb){const f=new Date(fb+"T00:00:00");if(Math.abs(d-f)>62*864e5)return null}return k}
 function eodParse(lines,meta){meta=meta||{};const fb=meta.time?ymd(new Date(meta.time)):ymd(new Date());
- const R={v:1,date:"",name:"",team:"",m:{},xm:[],conv:[],ref:[],pend:[],st:"",ach:"",warn:[]};
+ const R={v:2,date:"",name:"",team:"",m:{},xm:[],conv:[],ref:[],pend:[],st:"",ach:"",warn:[]};
  const tm=(String(meta.subject||"")+" "+lines.slice(0,3).join(" ")).match(/\b(TPD|TPI)\b/i);if(tm)R.team=tm[1].toUpperCase();
  let sec=0,kind="",col=null,achOn=false,hits=0;
  const HDR={m:/metric|count|avg/i,c:/store|delivery\s*model|outcome/i,r:/incident|provider|refund\s*\/\s*credit|action\s*taken/i,p:/pending\s*issue|next\s*action|follow[\s-]*up\s*date|ticket/i};
@@ -3051,14 +3056,15 @@ function eodParse(lines,meta){meta=meta||{};const fb=meta.time?ymd(new Date(meta
    const hk=["m","c","r","p"].find(k=>(!kind||k==kind||!sec)&&isHdr(k,cs));
    if(hk&&(hk!="m"||/metric|count/i.test(cs.join(" ")))){kind=hk;col=hk=="m"?null:mapCols(hk,cs);hits++;continue}
    const mk=eodMetKey(cs[0]);
-   if((kind=="m"||(!kind&&sec<=1))&&cs.length>=2&&mk){const n=eodNum(eodClean(cs[1])),t=eodMins(eodClean(cs[2]||""));if(mk&&R.m[mk]==null){R.m[mk]={n,t};hits++}continue}
+   if((kind=="m"||(!kind&&sec==1))&&cs.length>=2&&cs.length<=5&&mk&&eodMetKey(cs[0])==mk&&!/\d{4,}/.test(cs[0])){let n=eodNum(eodClean(cs[1])),t=eodMins(eodClean(cs[2]||""));if(n!=null&&(n<0||n>EODMAXN)){R.warn.push(`"${cs[0]}" had the count "${cs[1]}", which looks wrong, so it was left out.`);n=null}if(t!=null&&(t<0||t>EODMAXT))t=null;if(R.m[mk]==null){R.m[mk]={n,t};hits++}continue}
    if((kind=="m"||sec==1)&&cs.length>=2&&cs[0]&&!mk){const n=eodNum(eodClean(cs[1]));if(n!=null||eodClean(cs[2]||""))R.xm.push([cs[0].slice(0,60),n,eodMins(eodClean(cs[2]||""))]);continue}
    const k=kind||secKind[sec];if(k&&k!="m"){const cc=cs.map(eodClean);if(!cc.some(Boolean))continue;const o=col||(col=mapCols(k,[]));const g=f=>(cc[o[f]]||"").slice(0,300);
     if(k=="c"){const md=g("model"),ou=g("out");R.conv.push({store:g("store"),model:/hybrid/i.test(md)?"Hybrid":/fdp/i.test(md)?"FDP":md,out:/activ|live|done|success/i.test(ou)?"Activated":/declin|reject|lost|cancel/i.test(ou)?"Declined":/pend|progress|wait|follow/i.test(ou)?"Pending":ou,rem:g("rem")})}
     if(k=="r"){const st=g("st");R.ref.push({order:g("order"),type:g("type"),prov:g("prov"),act:g("act"),st,amt:eodNum((st.match(/[£$€₹]\s*\d[\d,.]*|\d[\d,.]*\s*(gbp|inr|usd|eur)?/i)||[""])[0])})}
     if(k=="p")R.pend.push({id:g("id"),issue:g("issue"),next:g("next"),due:eodDate(g("due"),fb)||g("due")});hits++}
    continue}
-  if(sec==1||!sec){const mk=eodMetKey(l);if(mk&&R.m[mk]==null){const rest=l.replace(/^[^:\-–|]*?(conversions?|handled|closed|tasks?|app)\s*/i,"").replace(/^[:\-–|\s]+/,""),ns=rest.match(/\d[\d.:,]*\s*(h(rs?|ours?)?|m(ins?|inutes?)?)?/gi)||[];if(ns.length){R.m[mk]={n:eodNum(ns[0]),t:ns[1]?eodMins(ns[1]):null};hits++}}}
+  if(/store\s*name|order\s*id|incident\s*type|pending\s*issue|next\s*action|delivery\s*model/i.test(l)){sec=Math.max(sec,/store|delivery/i.test(l)?2:/incident|order\s*id/i.test(l)&&!/pending|ticket/i.test(l)?3:4);kind="";col=null;continue}
+  if(sec==1&&!/\d{5,}/.test(l)&&/^[^0-9]{3,}/.test(l)){const mk=eodMetKey(l.replace(/\s*(?::|\||\s-\s).*$/,""));if(mk&&R.m[mk]==null){const rest=l.replace(/^[^:\-–|]*?(conversions?|handled|closed|tasks?|app)\s*/i,"").replace(/^[:\-–|\s]+/,""),ns=rest.match(/\d[\d.:,]*\s*(h(rs?|ours?)?|m(ins?|inutes?)?)?/gi)||[];const n0=ns.length?eodNum(ns[0]):null;if(n0!=null&&n0<=EODMAXN){const t0=ns[1]?eodMins(ns[1]):null;R.m[mk]={n:n0,t:t0!=null&&t0<=EODMAXT?t0:null};hits++}}}
  }
  if(!R.date){R.date=fb;R.warn.push("No date found in the email, so the day it arrived is used.")}
  if(!Object.keys(R.m).length)R.warn.push("The Daily Performance Summary numbers could not be found.");
@@ -3081,11 +3087,11 @@ function eodSkipKey(){return "eodskip6.0."+(window._uid||"")}
 async function eodScan(manual){const sc=EOD.scan;if(sc.busy||typeof sb=='undefined'||!sb||!me())return;if(pmode("eod")=="none")return;sc.busy=1;sc.err="";eodDrawScan();let add={live:0,pending:0,skip:0},tries=0;
  try{if(!EOD.known){const{data,error}=await sb.from("eod_reports").select("zoho_id").eq("received_by",window._uid).limit(10000);if(error)throw error;EOD.known=new Set((data||[]).map(r=>String(r.zoho_id)))}
   let ign=[];try{ign=JSON.parse(localStorage.getItem(eodSkipKey())||"[]")}catch(e){}const st=eodSet();
-  for(;;){tries++;const r=await sb.functions.invoke("send-notification",{body:{action:"eod_scan",word:st.word,days:st.days,skip:[...EOD.known,...ign].slice(-3000),max:25}});
+  for(;;){tries++;const r=await sb.functions.invoke("send-notification",{body:{action:"eod_scan",word:st.word,days:st.from?Math.min(st.days,Math.max(1,Math.ceil((Date.now()-new Date(st.from+"T00:00:00"))/864e5)+2)):st.days,skip:[...EOD.known,...ign].slice(-3000),max:25}});
    const d=r.data||{};if(r.error)throw new Error((await r.error.context?.json?.().catch(()=>null))?.error||r.error.message||"The server could not be reached");
-   if(!d.ok){sc.need=d.need?1:0;throw new Error(d.error||"Could not read your mailbox")}sc.need=0;
+   if(!d.ok){sc.need=d.need?1:0;throw new Error(d.error||"Could not read your mailbox")}sc.need=0;if(d.mailbox)EOD.mbox=String(d.mailbox).toLowerCase();
    for(const it of d.items||[]){const lines=eodLines(it.html),P=eodParse(lines,it),aid=eodMatch(it.from,P.name,it.fromName),re=/^\s*(re|fw|fwd)\s*:/i.test(it.subject||"");
-    if(!P.ok||re&&!aid){ign.push(String(it.id));add.skip++;continue}
+    if(!P.ok||re&&!aid||String(it.from||"").toLowerCase()==EOD.mbox||eodFrom()&&P.date<eodFrom()){ign.push(String(it.id));add.skip++;continue}
     const raw=lines.join("\n"),p={zoho_id:String(it.id),body_hash:await eodHash(String(it.from).toLowerCase()+"\n"+raw),agent_id:aid,sender_email:it.from,sender_name:it.fromName||"",report_date:P.date,subject:it.subject||"",received_at:it.time?new Date(it.time).toISOString():null,data:P,raw:raw.slice(0,60000)};
     const{data:s,error:e2}=await sb.rpc("eod_add",{p});if(e2)throw e2;EOD.known.add(String(it.id));if(s=="live")add.live++;else if(s=="pending")add.pending++}
    if(!(d.more>0)||tries>=6)break}
@@ -3099,15 +3105,20 @@ setInterval(()=>{try{if(!me()||!window._uid||pmode("eod")=="none"||EOD.scan.need
 /* ---------- 5. Loading what is stored ---------- */
 function eodRange(){const d=EOD.d||(EOD.d=ymd(new Date()));if(EOD.per=="day")return[d,d];if(EOD.per=="week"){const a=monday(d);return[a,addD(a,6)]}const a=d.slice(0,8)+"01",x=new Date(a+"T00:00:00");x.setMonth(x.getMonth()+1);x.setDate(0);return[a,ymd(x)]}
 const EODCOLS="id,received_by,zoho_id,agent_id,sender_email,sender_name,report_date,subject,received_at,status,data,decided_by,decided_at,created_at";
-async function eodLoad(){const[a,b]=eodRange(),k=a+b;EOD.busy=1;EOD.rk=k;eodDraw();
+async function eodLoad(){let[a,b]=eodRange();const k=a+b,f0=eodFrom();if(f0&&a<f0)a=f0;if(b<a)b=a;EOD.busy=1;EOD.rk=k;eodDraw();
  try{const q1=sb.from("eod_reports").select(EODCOLS).gte("report_date",a).lte("report_date",b).order("report_date",{ascending:true}).limit(5000),
-   q2=sb.from("eod_reports").select(EODCOLS).eq("status","pending").order("report_date",{ascending:false}).limit(500),
-   q3=EOD.first?null:sb.from("eod_reports").select("report_date").order("report_date",{ascending:true}).limit(1);
+   q2=sb.from("eod_reports").select(EODCOLS).eq("status","pending").gte("report_date",f0||"2000-01-01").order("report_date",{ascending:false}).limit(500),
+   q3=EOD.first?null:sb.from("eod_reports").select("report_date").gte("report_date",f0||"2000-01-01").order("report_date",{ascending:true}).limit(1);
   const[r1,r2,r3]=await Promise.all([q1,q2,q3]);if(r1.error)throw r1.error;if(r2.error)throw r2.error;if(EOD.rk!=k)return;
-  EOD.rows=r1.data||[];EOD.pend=r2.data||[];if(r3&&!r3.error)EOD.first=((r3.data||[])[0]||{}).report_date||null;EOD.err=""}
+  EOD.rows=(r1.data||[]).filter(r=>!eodMine(r));EOD.pend=(r2.data||[]).filter(r=>!eodMine(r));await eodUpgrade([...EOD.rows,...EOD.pend]);if(r3&&!r3.error)EOD.first=((r3.data||[])[0]||{}).report_date||null;EOD.err=""}
  catch(e){const m=String(e.message||e);EOD.err=/eod_reports|relation|schema cache|permission denied/i.test(m)?"EOD reports are not set up in Supabase yet. Run 23_v60_eod_reports.sql in Supabase > SQL Editor (setup guide, step 34).":m;EOD.rows=EOD.rows||[]}
  finally{EOD.busy=0}eodDraw()}
 
+/* reports saved by version 6.0 are read again with the improved reader (6.0b), and saved when allowed */
+async function eodUpgrade(rs){const old=rs.filter(r=>((r.data||{}).v||1)<2);if(!old.length)return;const ids=[...new Set(old.map(r=>r.id))];
+ for(let i=0;i<ids.length;i+=100){const{data,error}=await sb.from("eod_reports").select("id,raw,received_at,subject").in("id",ids.slice(i,i+100));if(error)return;
+  for(const x of data||[]){if(!x.raw)continue;const P=eodParse(String(x.raw).split("\n"),{time:x.received_at?Date.parse(x.received_at):0,subject:x.subject});rs.filter(r=>r.id==x.id).forEach(r=>{r.data=P;if(P.date&&P.date!=r.report_date)r._date=P.date});
+   if(eodCanEdit())try{await sb.rpc("eod_fix",{p_id:x.id,p_agent:null,p_date:null,p_data:P})}catch(e){}}}}
 /* ---------- 6. Roster: who should have sent one ---------- */
 function eodPeople(){const st=eodSet();return (S.agents||[]).filter(a=>!/^(left|on leave|inactive)$/i.test(a.status||"Active")&&kindOf(a)=="agent"&&(!st.depts.length||st.depts.includes(a.dept||""))&&(!st.teams.length||st.teams.includes(a.team||""))&&(!EOD.team||a.team==EOD.team))}
 function eodDue(a,ds){const m=ds.slice(0,7),d=String(+ds.slice(8)),r=(S.att||{})[a.id+"|"+m]||{},c=(r.days||{})[d];
@@ -3116,7 +3127,7 @@ function eodDue(a,ds){const m=ds.slice(0,7),d=String(+ds.slice(8)),r=(S.att||{})
 function eodOff(a,ds){const m=ds.slice(0,7),d=String(+ds.slice(8)),r=(S.att||{})[a.id+"|"+m]||{},c=(r.days||{})[d]||(r.plan||{})[d]||"";return {WO:"Week off",PL:"Planned leave",U:"Unplanned leave",S:"Sick leave",A:"Absent"}[c]||"Day off"}
 function eodDeadline(a,ds){const st=eodSet();let t=null;try{t=attSh(a,ds.slice(0,7)).t}catch(e){}const x=new Date(ds+"T00:00:00");
  if(t!=null){x.setMinutes(t+(9+(+st.grace||0))*60);return x}const c=String(st.cut||"10:00").split(":");x.setDate(x.getDate()+1);x.setHours(+c[0]||10,+c[1]||0,0,0);return x}
-function eodGrid(){const[a,b]=eodRange(),days=[];for(let d=a;d<=b;d=addD(d,1))days.push(d);const now=new Date(),first=EOD.first,live=(EOD.rows||[]).filter(r=>r.status=="live"||r.status=="pending"),got={};
+function eodGrid(){const[a,b]=eodRange(),days=[];for(let d=a;d<=b;d=addD(d,1))days.push(d);const now=new Date(),first=[EOD.first,eodFrom()].filter(Boolean).sort().pop()||null,live=(EOD.rows||[]).filter(r=>r.status=="live"||r.status=="pending"),got={};
  live.forEach(r=>{got[eodWho(r)+"|"+r.report_date]=r});const ppl=eodPeople().filter(p=>!EOD.who||p.id==EOD.who),cells={};let due=0,sent=0,miss=0;
  ppl.forEach(p=>days.forEach(ds=>{const r=got[p.id+"|"+ds];let s;if(r)s="sent";else if(!eodDue(p,ds))s="off";else if(!first||ds<first)s="na";else if(now<eodDeadline(p,ds))s="due";else s="miss";
   cells[p.id+"|"+ds]=s;if(s=="sent"&&eodDue(p,ds)||s=="miss"){due++}if(s=="sent")sent++;if(s=="miss")miss++}));
@@ -3125,7 +3136,7 @@ function eodGrid(){const[a,b]=eodRange(),days=[];for(let d=a;d<=b;d=addD(d,1))da
 /* ---------- 7. Numbers for the period ---------- */
 function eodLive(){const q=EOD.q.trim().toLowerCase(),ppl=new Set(eodPeople().map(a=>a.id));return (EOD.rows||[]).filter(r=>r.status=="live").filter(r=>{const k=eodWho(r);if(EOD.who&&k!=EOD.who)return false;if(EOD.team&&!ppl.has(k))return false;return !q||(eodName(k,r)+" "+JSON.stringify(r.data||{})).toLowerCase().includes(q)})}
 function eodSum(rs){const o={n:rs.length,m:{},tw:{},conv:{FDP:{Activated:0,Pending:0,Declined:0,Other:0},Hybrid:{Activated:0,Pending:0,Declined:0,Other:0}},prov:{},type:{},amt:0,st:{},pend:0};EODM.forEach(([k])=>{o.m[k]=0;o.tw[k]=[0,0]});
- rs.forEach(r=>{const d=r.data||{};EODM.forEach(([k])=>{const x=(d.m||{})[k];if(x&&x.n!=null){o.m[k]+=+x.n||0;if(x.t!=null&&x.n>0){o.tw[k][0]+=x.t*x.n;o.tw[k][1]+=+x.n}}});
+ rs.forEach(r=>{const d=r.data||{};EODM.forEach(([k])=>{const x=(d.m||{})[k];if(x&&x.n!=null&&+x.n>=0&&+x.n<=EODMAXN){o.m[k]+=+x.n||0;if(x.t!=null&&x.n>0){o.tw[k][0]+=x.t*x.n;o.tw[k][1]+=+x.n}}});
   (d.conv||[]).forEach(c=>{const md=c.model=="Hybrid"?"Hybrid":c.model=="FDP"?"FDP":null;if(!md)return;const ou=["Activated","Pending","Declined"].includes(c.out)?c.out:"Other";o.conv[md][ou]++});
   (d.ref||[]).forEach(x=>{const p=x.prov||"Not given",t=x.type||"Not given";o.prov[p]=(o.prov[p]||0)+1;o.type[t]=(o.type[t]||0)+1;if(x.amt)o.amt+=x.amt});
   o.pend+=(d.pend||[]).length;if(d.st)o.st[d.st]=(o.st[d.st]||0)+1});return o}
@@ -3145,10 +3156,10 @@ function eodTip(t){return ` data-tip="${E(t)}"`}
 function eodTiles(sm,g){const tile=(v,l,sub,c,ic)=>`<div class="stat eodt"${c?` style="border-top-color:${c}"`:""}><b>${ic?`<span aria-hidden="true">${ic}</span> `:""}${v}</b>${E(l)}${sub?`<small class="sub">${sub}</small>`:""}</div>`;
  const rate=g.due?Math.round(g.sent/g.due*100):null,conv=sm.m.fdp+sm.m.hyb,tasks=sm.m.tpi+sm.m.tpd;
  return `<div class="grid eodtiles">${tile(g.sent+(g.due?` <small>/ ${g.due}</small>`:""),"EOD reports received",rate!=null?rate+"% of the reports that were due":"No reports due yet","#2563eb")}${tile(g.miss,"Missing EOD reports",g.miss?"Not sent after the shift ended":"Nobody is missing a report",g.miss?"#b42318":"#067647",g.miss?"⚠":"✓")}${tile(eodF(conv),"TPD conversions",`FDP ${eodF(sm.m.fdp)} · Hybrid ${eodF(sm.m.hyb)}`,"#2563eb")}${tile(eodF(tasks),"Tasks handled",`TPI ${eodF(sm.m.tpi)} · TPD ${eodF(sm.m.tpd)}`,"#2563eb")}${tile(eodF(sm.m.rfc)+` <small>/ ${eodF(sm.m.rfq)}</small>`,"Refunds closed / requests handled",sm.m.rfq?Math.round(sm.m.rfc/sm.m.rfq*100)+"% closed":"","#2563eb")}${tile(eodF(sm.m.pnd),"Pending tasks reported",`${sm.pend} follow-up${sm.pend==1?"":"s"} listed`,"#b26a00")}</div>`}
-function eodDaily(rs,days){const k=EOD.met,v={};rs.forEach(r=>{const x=((r.data||{}).m||{})[k];if(x&&x.n!=null)v[r.report_date]=(v[r.report_date]||0)+(+x.n||0)});const mx=Math.max(1,...days.map(d=>v[d]||0)),nice=eodNice(mx),step=days.length>14?Math.ceil(days.length/10):1,td=ymd(new Date());
+function eodDaily(rs,days){const k=EOD.met,v={};rs.forEach(r=>{const x=((r.data||{}).m||{})[k];if(x&&x.n!=null&&+x.n<=EODMAXN)v[r.report_date]=(v[r.report_date]||0)+(+x.n||0)});const mx=Math.max(1,...days.map(d=>v[d]||0)),nice=eodNice(mx),step=days.length>14?Math.ceil(days.length/10):1,td=ymd(new Date());
  return `<div class="eodch" role="img" aria-label="${E(EODML[k])} per day"><div class="eodgl">${[1,.5,0].map(f=>`<div style="bottom:${f*100}%"><span>${eodF(nice*f)}</span></div>`).join("")}</div><div class="eodbars">${days.map((d,i)=>{const n=v[d]||0,dt=new Date(d+"T00:00:00");return `<div class="eodc${d==td?" td":""}"${eodTip(dt.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})+": "+eodF(n)+" "+EODML[k].toLowerCase())}><div class="eodb" style="height:${n/nice*100}%"></div><small>${i%step==0?(days.length>7?dt.getDate():dt.toLocaleDateString([],{weekday:"short"})):"&nbsp;"}</small></div>`}).join("")}</div></div>`}
 function eodNice(x){const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
-function eodPersonBars(rs){const k=EOD.met,v={},nm={};rs.forEach(r=>{const w=eodWho(r),x=((r.data||{}).m||{})[k];nm[w]=eodName(w,r);if(x&&x.n!=null)v[w]=(v[w]||0)+(+x.n||0)});eodPeople().forEach(p=>{if(!nm[p.id]&&(!EOD.who||EOD.who==p.id)){nm[p.id]=p.name}});
+function eodPersonBars(rs){const k=EOD.met,v={},nm={};rs.forEach(r=>{const w=eodWho(r),x=((r.data||{}).m||{})[k];nm[w]=eodName(w,r);if(x&&x.n!=null&&+x.n<=EODMAXN)v[w]=(v[w]||0)+(+x.n||0)});eodPeople().forEach(p=>{if(!nm[p.id]&&(!EOD.who||EOD.who==p.id)){nm[p.id]=p.name}});
  const xs=Object.keys(nm).map(w=>[w,nm[w],v[w]||0]).sort((a,b)=>b[2]-a[2]||a[1].localeCompare(b[1])),mx=Math.max(1,...xs.map(x=>x[2]));if(!xs.length)return `<p class="sub">Nobody to show.</p>`;
  return `<div class="eodhb">${xs.map(x=>`<div class="eodhr"${eodTip(x[1]+": "+eodF(x[2])+" "+EODML[k].toLowerCase())}><span class="eodhn">${E(x[1])}</span><span class="eodht"><span class="eodhf" style="width:${x[2]/mx*100}%"></span></span><b>${eodF(x[2])}</b></div>`).join("")}</div>`}
 function eodTable(rs,g){const by={};rs.forEach(r=>{const w=eodWho(r);(by[w]=by[w]||{r:[],nm:eodName(w,r)}).r.push(r)});g.ppl.forEach(p=>{if(!by[p.id])by[p.id]={r:[],nm:p.name}});
@@ -3185,7 +3196,7 @@ function lockdown0(b){/* buttons inside the page that only need to look, not cha
 function eod(){if(!EOD.d)EOD.d=ymd(new Date());const[a,b]=eodRange();if(EOD.rk!=a+b&&!EOD.busy)setTimeout(eodLoad,0);if(!EOD.scan.at&&!EOD.scan.busy&&!EOD.scan.auto){EOD.scan.auto=Date.now();setTimeout(()=>eodScan(false),50)}
  const teams=[...new Set(eodPeople.call(null).map(a=>a.team).concat(((window._S0||S).agents||[]).map(a=>a.team)).filter(Boolean))].sort(),ppl=(S.agents||[]).filter(a=>(a.status||"Active")!="Left"&&kindOf(a)=="agent"&&(!EOD.team||a.team==EOD.team)).sort((a,b)=>a.name.localeCompare(b.name)),np=(EOD.pend||[]).length;
  const T=[["dash","Dashboard"],["list","Reports"],["miss","Missing"],["corr","Corrections"]];
- return `<div class="eodw"><h2>EOD reports</h2><p class="sub">Daily EOD report emails (subject with "${E(eodSet().word)}") are read from your own Zoho Mail and split into their sections. Nothing is sent to any AI or outside service.</p>
+ return `<div class="eodw"><h2>EOD reports</h2><p class="sub">Daily EOD report emails (subject with "${E(eodSet().word)}") are read from your own Zoho Mail and split into their sections. Nothing is sent to any AI or outside service.${eodFrom()?` Recording reports from <b>${E(new Date(eodFrom()+"T00:00:00").toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"}))}</b>.`:""}</p>
  <div class="card eodtool noprint"><div class="seg eodper" role="group" aria-label="Period">${[["day","Day"],["week","Week"],["month","Month"]].map(x=>`<button type="button" class="${EOD.per==x[0]?"on":""}" data-a="eodPer" data-i="${x[0]}">${x[1]}</button>`).join("")}</div>
   <div class="eodnav"><button type="button" class="btn sm alt" data-a="eodMove" data-i="-1" aria-label="Previous">‹</button><b>${E(eodLabel())}</b><button type="button" class="btn sm alt" data-a="eodMove" data-i="1" aria-label="Next">›</button><button type="button" class="btn sm alt" data-a="eodMove" data-i="0">Today</button></div>
   <label>Team<select onchange="EOD.team=this.value;EOD.who='';render()"><option value="">All teams</option>${teams.map(t=>`<option ${EOD.team==t?"selected":""}>${E(t)}</option>`).join("")}</select></label>
@@ -3211,9 +3222,9 @@ async function eodOpenRow(id){const r=[...(EOD.rows||[]),...(EOD.pend||[])].find
    const{error}=await sb.rpc("eod_fix",{p_id:+id,p_agent:f.agent==(r.agent_id||"")?null:f.agent,p_date:f.date&&f.date!=r.report_date?f.date:null,p_data:data});if(error)throw error;toast("EOD report saved.","ok");eodLoad()}catch(e){toast("Could not save: "+(e.message||e),"warn",10)}}})}
 function eodSettings(){const st=eodSet(),D=window._S0||S,deps=[...new Set(D.agents.map(a=>a.dept).filter(Boolean))].sort(),tms=[...new Set(D.agents.map(a=>a.team).filter(Boolean))].sort();
  ask({title:"EOD settings",wide:true,ok:"Save",html:`<div class="eodset"><label>Subject must contain<input data-f="word" value="${E(st.word)}" maxlength="40"><small class="sub">Your team's standard subject is "Daily EOD Report /TPD". Any email with this word in the subject is read.</small></label>
-  <label>Look back (days)<input type="number" min="1" max="120" data-f="days" value="${st.days}"></label><label>Missing after the shift ends (hours)<input type="number" min="0" max="12" step="0.5" data-f="grace" value="${st.grace}"></label><label>When no shift is set, missing at (next morning)<input type="time" data-f="cut" value="${E(st.cut)}"></label>
+  <label>Record reports from<input type="date" data-f="from" value="${E(st.from||"")}"><small class="sub">EOD emails for days before this date are ignored and nothing before it is flagged as missing.</small></label><label>Look back (days)<input type="number" min="1" max="120" data-f="days" value="${st.days}"></label><label>Missing after the shift ends (hours)<input type="number" min="0" max="12" step="0.5" data-f="grace" value="${st.grace}"></label><label>When no shift is set, missing at (next morning)<input type="time" data-f="cut" value="${E(st.cut)}"></label>
   <fieldset><legend>Who must send an EOD report (nothing ticked = every agent)</legend><div class="eodcks">${deps.map(d=>`<label class="ck"><input type="checkbox" data-f="d:${E(d)}" ${st.depts.includes(d)?"checked":""}> Department ${E(d)}</label>`).join("")}${tms.map(t=>`<label class="ck"><input type="checkbox" data-f="t:${E(t)}" ${st.teams.includes(t)?"checked":""}> Team ${E(t)}</label>`).join("")}</div></fieldset></div>`,
-  onOk(f){const o={word:String(f.word||"EOD").trim()||"EOD",days:Math.min(Math.max(+f.days||45,1),120),grace:Math.min(Math.max(+f.grace||0,0),12),cut:f.cut||"10:00",depts:Object.keys(f).filter(k=>k.startsWith("d:")&&f[k]).map(k=>k.slice(2)),teams:Object.keys(f).filter(k=>k.startsWith("t:")&&f[k]).map(k=>k.slice(2))};(window._S0||S).eodSet=o;if(window._S0)S.eodSet=o;save();render();toast("EOD settings saved.","ok")}})}
+  onOk(f){const o={word:String(f.word||"EOD").trim()||"EOD",days:Math.min(Math.max(+f.days||45,1),120),grace:Math.min(Math.max(+f.grace||0,0),12),cut:f.cut||"10:00",from:f.from||"",depts:Object.keys(f).filter(k=>k.startsWith("d:")&&f[k]).map(k=>k.slice(2)),teams:Object.keys(f).filter(k=>k.startsWith("t:")&&f[k]).map(k=>k.slice(2))};(window._S0||S).eodSet=o;if(window._S0)S.eodSet=o;save();render();toast("EOD settings saved.","ok")}})}
 Object.assign(A,{eodPer(i){EOD.per=i;render()},eodTab(i){EOD.tab=i;render()},
  eodMove(i){i=+i;if(!i)EOD.d=ymd(new Date());else if(EOD.per=="day")EOD.d=addD(EOD.d,i);else if(EOD.per=="week")EOD.d=addD(EOD.d,7*i);else{const x=new Date(EOD.d.slice(0,8)+"01T00:00:00");x.setMonth(x.getMonth()+i);EOD.d=ymd(x)}render()},
  eodScanNow(){EOD.scan.need=0;EOD.scan.auto=Date.now();eodScan(true)},eodOpen(i){eodOpenRow(i)},eodSettings(){if(isSuper()||pmode("settings")=="edit")eodSettings()},
